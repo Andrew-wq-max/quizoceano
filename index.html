@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Quiz educativo sobre marés e ondas do mar">
+  <title>Quiz: Marés e Ondas</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(180deg, 
+        #0055aa 0%, 
+        #003377 30%, 
+        #002255 60%, 
+        #001133 100%);
+      color: #e0f7fa; 
+      line-height: 1.6; 
+      min-height: 100vh; 
+      overflow-x: hidden;
+      position: relative; 
+      padding-bottom: 50px; 
+    }
+    
+    /* Elementos marinhos */
+    .marine-life {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    
+    .fish {
+      position: absolute;
+      width: 60px;
+      height: 30px;
+      background-size: contain;
+      background-repeat: no-repeat;
+      filter: drop-shadow(0 0 5px rgba(255,255,255,0.3));
+      opacity: 0.8;
+    }
+    
+    .fish-1 {
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50"><path fill="%23FF9E5E" d="M95,25c0,10-20,15-40,15S5,35,5,25s20-15,40-15S95,15,95,25z"/><path fill="%23FF6B6B" d="M95,25c0,5-10,10-20,10S55,30,55,25s10-10,20-10S95,20,95,25z"/><circle cx="80" cy="20" r="3" fill="%23000"/><path d="M0,25c10,0,15,5,15,5s5-5,15-5" stroke="%23FF9E5E" stroke-width="2" fill="none"/></svg>');
+      animation: swimRight 25s linear infinite;
+      top: 20%;
+    }
+    
+    .fish-2 {
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50"><path fill="%2365B8FF" d="M5,25c0,10,20,15,40,15s40-5,40-15S65,10,45,10S5,15,5,25z"/><path fill="%2300A2FF" d="M5,25c0,5,10,10,20,10s20-5,20-10S35,15,25,15S5,20,5,25z"/><circle cx="20" cy="20" r="3" fill="%23000"/><path d="M100,25c-10,0-15,5-15,5s-5-5-15-5" stroke="%2365B8FF" stroke-width="2" fill="none"/></svg>');
+      animation: swimLeft 30s linear infinite;
+      top: 40%;
+    }
+    
+    .fish-3 {
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50"><path fill="%23FFD166" d="M95,25c0,10-20,15-40,15S5,35,5,25s20-15,40-15S95,15,95,25z"/><path fill="%23FFA500" d="M95,25c0,5-10,10-20,10S55,30,55,25s10-10,20-10S95,20,95,25z"/><circle cx="80" cy="20" r="3" fill="%23000"/><path d="M0,25c10,0,15,5,15,5s5-5,15-5" stroke="%23FFD166" stroke-width="2" fill="none"/></svg>');
+      animation: swimRight 40s linear infinite;
+      top: 70%;
+      transform: scale(0.7);
+    }
+    
+    .turtle {
+      position: absolute;
+      width: 80px;
+      height: 50px;
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 60"><path fill="%235CDB95" d="M50,10c15,0,30,10,30,20s-15,20-30,20S20,40,20,30S35,10,50,10z"/><path fill="%2338A169" d="M50,15c10,0,20,8,20,15s-10,15-20,15S30,35,30,30S40,15,50,15z"/><circle cx="65" cy="25" r="3" fill="%23000"/><path d="M25,25c5,10,15,10,25,10s20,0,25-10" stroke="%235CDB95" stroke-width="2" fill="none"/><path d="M35,45c5,0,10-5,15-5s10,5,15,5" stroke="%2338A169" stroke-width="2" fill="none"/></svg>');
+      background-size: contain;
+      background-repeat: no-repeat;
+      animation: swimLeft 60s linear infinite;
+      top: 50%;
+      opacity: 0.9;
+    }
+    
+    .bubble {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      animation: floatUp linear infinite;
+      filter: blur(1px);
+    }
+    
+    @keyframes swimRight {
+      0% { transform: translateX(-100px) scaleX(1); }
+      100% { transform: translateX(calc(100vw + 100px)) scaleX(1); }
+    }
+    
+    @keyframes swimLeft {
+      0% { transform: translateX(calc(100vw + 100px)) scaleX(-1); }
+      100% { transform: translateX(-100px) scaleX(-1); }
+    }
+    
+    @keyframes floatUp {
+      0% { 
+        transform: translateY(0) translateX(0);
+        opacity: 0;
+      }
+      10% { opacity: 0.5; }
+      90% { opacity: 0.5; }
+      100% { 
+        transform: translateY(-100vh) translateX(20px);
+        opacity: 0;
+      }
+    }
+    
+    /* Sistema de ondas melhorado */
+    .wave-container { 
+      position: fixed; 
+      bottom: 0; 
+      left: 0; 
+      width: 100%; 
+      height: 200px; 
+      overflow: hidden; 
+      z-index: 1; 
+      pointer-events: none; 
+    }
+    
+    .wave { 
+      position: absolute; 
+      bottom: 0; 
+      width: 200%; 
+      height: 100%;
+      background: rgba(255, 255, 255, 0.1); 
+      border-radius: 40% 40% 0 0;
+      animation: waveAnimation linear infinite;
+      filter: drop-shadow(0 0 5px rgba(255,255,255,0.2)); 
+    }
+    
+    .wave-1 { 
+      animation-duration: 15s;
+      height: 180px;
+      opacity: 0.8;
+    }
+    
+    .wave-2 { 
+      animation-duration: 10s;
+      animation-direction: reverse;
+      height: 160px;
+      opacity: 0.6;
+    }
+    
+    .wave-3 { 
+      animation-duration: 8s;
+      height: 140px;
+      opacity: 0.4;
+    }
+    
+    @keyframes waveAnimation {
+      0% { transform: translateX(0) translateY(0); }
+      50% { transform: translateX(-25%) translateY(20px); }
+      100% { transform: translateX(0) translateY(0); } 
+    }
+    
+    /* Estilos do quiz */
+    header { 
+      background-color: rgba(0, 40, 60, 0.9); 
+      padding: 40px 20px;
+      text-align: center; 
+      box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+      position: relative; 
+      z-index: 10; 
+      border-bottom: 3px solid #33c1ff;
+      backdrop-filter: blur(5px);
+    }
+    
+    header h1 { 
+      font-size: 2.5em; 
+      letter-spacing: 2px;
+      text-shadow: 0 2px 8px #0099ffaa, 0 0 20px #0099ff; 
+      font-weight: 700;
+      background: linear-gradient(to right, #aeefff, #33c1ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    main { 
+      max-width: 700px; 
+      background-color: rgba(0, 50, 70, 0.85);
+      margin: 30px auto; 
+      padding: 30px; 
+      border-radius: 20px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.6), 
+                 0 0 0 1px rgba(51, 193, 255, 0.3),
+                 0 0 20px rgba(51, 193, 255, 0.2); 
+      position: relative;
+      z-index: 10; 
+      border: 1px solid #33c1ff88;
+      backdrop-filter: blur(5px);
+    }
+    
+    h2 { 
+      font-size: 1.8em; 
+      margin-bottom: 20px;
+      border-bottom: 3px solid #33c1ffbb; 
+      padding-bottom: 10px;
+      color: #aeefff; 
+      text-align: center;
+      text-shadow: 0 0 10px rgba(174, 239, 255, 0.5);
+    }
+    
+    .question { 
+      margin-bottom: 25px;
+      background: rgba(0, 70, 90, 0.4);
+      padding: 15px;
+      border-radius: 15px;
+      border: 1px solid rgba(51, 193, 255, 0.2);
+      transition: all 0.3s ease;
+    }
+    
+    .question:hover {
+      background: rgba(0, 80, 100, 0.5);
+      box-shadow: 0 0 15px rgba(51, 193, 255, 0.2);
+    }
+    
+    .question h3 { 
+      font-size: 1.2em; 
+      margin-bottom: 15px; 
+      color: #d1f0ff;
+      text-shadow: 0 0 5px rgba(209, 240, 255, 0.3);
+    }
+    
+    .options label { 
+      display: block; 
+      background: rgba(0, 60, 80, 0.5);
+      margin-bottom: 10px; 
+      padding: 12px 18px; 
+      border-radius: 10px;
+      cursor: pointer; 
+      font-size: 1em; 
+      transition: all 0.3s ease;
+      user-select: none; 
+      border: 2px solid transparent;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    
+    .options label:hover { 
+      background: rgba(51, 193, 255, 0.3); 
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    }
+    
+    input[type="radio"] { display: none; }
+    
+    input[type="radio"]:checked + label { 
+      background: linear-gradient(to right, #33c1ffbb, #33e1ffbb);
+      border-color: #33c1ff; 
+      color: #003344; 
+      font-weight: 700;
+      box-shadow: 0 0 10px rgba(51, 193, 255, 0.5);
+    }
+    
+    button { 
+      display: block; 
+      margin: 25px auto; 
+      background: linear-gradient(to right, #33c1ff, #33e1ff);
+      color: #003344; 
+      border: none; 
+      padding: 14px 45px; 
+      font-size: 1.1em;
+      border-radius: 30px; 
+      cursor: pointer; 
+      box-shadow: 0 4px 15px #33c1ffaa,
+                  0 0 10px rgba(51, 193, 255, 0.5);
+      transition: all 0.3s ease; 
+      font-weight: 600;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    button:hover { 
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px #33c1ffaa,
+                  0 0 15px rgba(51, 193, 255, 0.7);
+    }
+    
+    button:active {
+      transform: translateY(1px);
+    }
+    
+    button::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: rgba(255,255,255,0.2);
+      transform: rotate(30deg);
+      transition: all 0.3s ease;
+    }
+    
+    button:hover::after {
+      left: 100%;
+    }
+    
+    .result { 
+      text-align: center; 
+      margin-top: 25px; 
+      font-size: 1.1em;
+      font-weight: 700; 
+      color: #aeefff; 
+      min-height: 2em;
+    }
+    
+    ul { list-style-type: none; margin-top: 15px; padding-left: 0; }
+    ul li { margin-bottom: 10px; font-size: 0.95em; }
+    
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: rgba(174, 239, 255, 0.7);
+      font-size: 0.9em;
+      position: relative;
+      z-index: 10;
+      background-color: rgba(0, 50, 70, 0.5);
+      margin-top: 30px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Elementos marinhos -->
+  <div class="marine-life">
+    <div class="fish fish-1"></div>
+    <div class="fish fish-2"></div>
+    <div class="fish fish-3"></div>
+    <div class="turtle"></div>
+    
+    <!-- Bolhas -->
+    <div id="bubbles-container"></div>
+  </div>
+
+  <!-- Sistema de ondas -->
+  <div class="wave-container">
+    <div class="wave wave-1"></div>
+    <div class="wave wave-2"></div>
+    <div class="wave wave-3"></div>
+  </div>
+
+  <header>
+    <h1>Quiz: Marés e Ondas</h1>
+  </header>
+
+  <main>
+    <h2>Perguntas sobre Oceano</h2>
+
+    <form id="quiz-form">
+
+      <!-- PERGUNTAS SOBRE MARÉS E ONDAS -->
+      <div class="question">
+        <h3>1. O que faz o nível do mar subir e descer?</h3>
+        <div class="options">
+          <input type="radio" id="q1a" name="q1" value="wrong" />
+          <label for="q1a">Os ventos fortes</label>
+          <input type="radio" id="q1b" name="q1" value="correct" />
+          <label for="q1b">A força da Lua</label>
+          <input type="radio" id="q1c" name="q1" value="wrong" />
+          <label for="q1c">Os peixes nadando</label>
+          <input type="radio" id="q1d" name="q1" value="wrong" />
+          <label for="q1d">As nuvens no céu</label>
+        </div>
+      </div>
+
+      <div class="question">
+        <h3>2. O que causa a formação das ondas do mar?</h3>
+        <div class="options">
+          <input type="radio" id="q2a" name="q2" value="wrong" />
+          <label for="q2a">A rotação da Terra</label>
+          <input type="radio" id="q2b" name="q2" value="correct" />
+          <label for="q2b">A ação do vento sobre a água</label>
+          <input type="radio" id="q2c" name="q2" value="wrong" />
+          <label for="q2c">Os movimentos dos peixes</label>
+          <input type="radio" id="q2d" name="q2" value="wrong" />
+          <label for="q2d">A temperatura da água</label>
+        </div>
+      </div>
+
+      <div class="question">
+        <h3>3. Quantas vezes por dia acontece a maré alta?</h3>
+        <div class="options">
+          <input type="radio" id="q3a" name="q3" value="wrong" />
+          <label for="q3a">Uma vez</label>
+          <input type="radio" id="q3b" name="q3" value="correct" />
+          <label for="q3b">Duas vezes</label>
+          <input type="radio" id="q3c" name="q3" value="wrong" />
+          <label for="q3c">Quatro vezes</label>
+          <input type="radio" id="q3d" name="q3" value="wrong" />
+          <label for="q3d">Só de noite</label>
+        </div>
+      </div>
+
+      <div class="question">
+        <h3>4. Como se chama o fenômeno quando duas ondas se juntam formando uma onda maior?</h3>
+        <div class="options">
+          <input type="radio" id="q4a" name="q4" value="wrong" />
+          <label for="q4a">Refração</label>
+          <input type="radio" id="q4b" name="q4" value="correct" />
+          <label for="q4b">Interferência construtiva</label>
+          <input type="radio" id="q4c" name="q4" value="wrong" />
+          <label for="q4c">Difração</label>
+          <input type="radio" id="q4d" name="q4" value="wrong" />
+          <label for="q4d">Erosão</label>
+        </div>
+      </div>
+
+      <div class="question">
+        <h3>5. Quando a maré está mais alta?</h3>
+        <div class="options">
+          <input type="radio" id="q5a" name="q5" value="correct" />
+          <label for="q5a">Quando a Lua está cheia</label>
+          <input type="radio" id="q5b" name="q5" value="wrong" />
+          <label for="q5b">Quando está ventando</label>
+          <input type="radio" id="q5c" name="q5" value="wrong" />
+          <label for="q5c">De manhã cedo</label>
+          <input type="radio" id="q5d" name="q5" value="wrong" />
+          <label for="q5d">Quando chove</label>
+        </div>
+      </div>
+
+      <div class="question">
+        <h3>6. O que determina o tamanho das ondas do mar?</h3>
+        <div class="options">
+          <input type="radio" id="q6a" name="q6" value="wrong" />
+          <label for="q6a">A cor da água</label>
+          <input type="radio" id="q6b" name="q6" value="correct" />
+          <label for="q6b">A velocidade do vento e sua duração</label>
+          <input type="radio" id="q6c" name="q6" value="wrong" />
+          <label for="q6c">A temperatura do ar</label>
+          <input type="radio" id="q6d" name="q6" value="wrong" />
+          <label for="q6d">A quantidade de peixes</label>
+        </div>
+      </div>
+
+      <div class="question">
+        <h3>7. Como se chama quando o mar recua na maré?</h3>
+        <div class="options">
+          <input type="radio" id="q7a" name="q7" value="wrong" />
+          <label for="q7a">Maré cheia</label>
+          <input type="radio" id="q7b" name="q7" value="correct" />
+          <label for="q7b">Maré baixa</label>
+          <input type="radio" id="q7c" name="q7" value="wrong" />
+          <label for="q7c">Maré forte</label>
+          <input type="radio" id="q7d" name="q7" value="wrong" />
+          <label for="q7d">Maré seca</label>
+        </div>
+      </div>
+
+      <div class="question">
+        <h3>8. O que acontece com as ondas quando elas chegam perto da praia?</h3>
+        <div class="options">
+          <input type="radio" id="q8a" name="q8" value="wrong" />
+          <label for="q8a">Elas desaparecem</label>
+          <input type="radio" id="q8b" name="q8" value="correct" />
+          <label for="q8b">Elas quebram devido ao fundo raso</label>
+          <input type="radio" id="q8c" name="q8" value="wrong" />
+          <label for="q8c">Elas mudam de cor</label>
+          <input type="radio" id="q8d" name="q8" value="wrong" />
+          <label for="q8d">Elas ficam mais lentas</label>
+        </div>
+      </div>
+
+      <button type="submit">Ver Respostas</button>
+    </form>
+
+    <div class="result" id="result"></div>
+  </main>
+
+  <footer>
+    Quiz educativo - Marés e Ondas | © 2023
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const form = document.getElementById('quiz-form');
+      const resultDiv = document.getElementById('result');
+      const bubblesContainer = document.getElementById('bubbles-container');
+      
+      // Criar bolhas
+      function createBubbles() {
+        for (let i = 0; i < 30; i++) {
+          const bubble = document.createElement('div');
+          bubble.className = 'bubble';
+          const size = Math.random() * 15 + 5;
+          const posX = Math.random() * 100;
+          const delay = Math.random() * 15;
+          const duration = Math.random() * 10 + 10;
+          
+          bubble.style.width = `${size}px`;
+          bubble.style.height = `${size}px`;
+          bubble.style.left = `${posX}%`;
+          bubble.style.bottom = `-${size}px`;
+          bubble.style.animationDuration = `${duration}s`;
+          bubble.style.animationDelay = `${delay}s`;
+          
+          bubblesContainer.appendChild(bubble);
+        }
+      }
+      
+      createBubbles();
+
+      const correctAnswers = {
+        q1: 'correct', q2: 'correct', q3: 'correct', q4: 'correct',
+        q5: 'correct', q6: 'correct', q7: 'correct', q8: 'correct'
+      };
+
+      const explanations = {
+        q1: "A Lua 'puxa' a água dos oceanos, fazendo o nível subir e descer.",
+        q2: "O vento transfere energia para a superfície da água, criando as ondas.",
+        q3: "Geralmente temos 2 marés altas e 2 baixas a cada dia.",
+        q4: "Quando duas ondas se encontram em fase, suas amplitudes se somam criando uma onda maior.",
+        q5: "Na Lua cheia (e também na nova), a maré fica mais alta que o normal.",
+        q6: "Quanto mais forte e prolongado for o vento, maiores serão as ondas geradas.",
+        q7: "Na maré baixa, a água recua e podemos ver partes do fundo do mar.",
+        q8: "A diminuição da profundidade faz a base da onda desacelerar, fazendo a onda 'quebrar'."
+      };
+
+      form.addEventListener('submit', function(event) {
+        event.preventDefault();
+
+        const answers = new FormData(form);
+        let score = 0;
+        const total = Object.keys(correctAnswers).length;
+        let unanswered = 0;
+
+        let detailResults = [];
+
+        for(let i = 1; i <= total; i++) {
+          const q = 'q' + i;
+          const answer = answers.get(q);
+          if(!answer) {
+            unanswered++;
+            detailResults.push({ 
+              question: i, 
+              status: '❌ Não respondida',
+              explanation: explanations[q]
+            });
+          } else if(answer === correctAnswers[q]) {
+            score++;
+            detailResults.push({ 
+              question: i, 
+              status: '✅ Correta',
+              explanation: explanations[q]
+            });
+          } else {
+            detailResults.push({ 
+              question: i, 
+              status: '❌ Errada',
+              explanation: explanations[q]
+            });
+          }
+        }
+
+        if(unanswered > 0) {
+          resultDiv.innerHTML = `<span style="color:#ff6666">Responda todas as perguntas primeiro!</span>`;
+          return;
+        } 
+
+        let message = `<div style="background:rgba(0,40,60,0.7); padding:20px; border-radius:15px; border:1px solid #33c1ff55; box-shadow:0 5px 15px rgba(0,0,0,0.3);">
+          <h3 style="color:#33c1ff; margin-bottom:15px; text-shadow:0 0 10px rgba(51,193,255,0.5);">Resultado: ${score}/${total}</h3>`;
+
+        if(score === total) {
+          message += '<p style="color:#66ff66; text-shadow:0 0 5px rgba(102,255,102,0.5);">🏆 Excelente! Você sabe tudo sobre marés e ondas!</p>';
+        } else if(score >= total/2) {
+          message += '<p style="color:#aaffaa; text-shadow:0 0 5px rgba(170,255,170,0.3);">👍 Bom trabalho! Continue aprendendo!</p>';
+        } else {
+          message += '<p style="color:#ff9999; text-shadow:0 0 5px rgba(255,153,153,0.3);">✨ Tente novamente para melhorar seu resultado!</p>';
+        }
+
+        message += `<div style="margin-top:20px;"><strong style="color:#aeefff;">Explicações:</strong></div><ul style="margin-top:10px;">`;
+        
+        detailResults.forEach(res => {
+          const emoji = res.status.includes('✅') ? '🌊' : '💡';
+          const color = res.status.includes('✅') ? '#66ff99' : '#ff9999';
+          message += `
+            <li style="margin-bottom:15px; padding-bottom:10px; border-bottom:1px solid rgba(51,193,255,0.2);">
+              <strong style="color:${color};">Pergunta ${res.question}:</strong> ${res.status}<br>
+              <span style="color:#bbeeff; font-size:0.9em; display:inline-block; margin-top:5px;">${emoji} ${res.explanation}</span>
+            </li>`;
+        });
+        
+        message += `</ul></div>`;
+
+        resultDiv.innerHTML = message;
+        window.scrollTo({ top: resultDiv.offsetTop, behavior: 'smooth' });
+        
+        // Criar efeito de bolhas ao enviar
+        for(let i = 0; i < 10; i++) {
+          setTimeout(() => {
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            const size = Math.random() * 20 + 10;
+            const posX = Math.random() * 100;
+            
+            bubble.style.width = `${size}px`;
+            bubble.style.height = `${size}px`;
+            bubble.style.left = `${posX}%`;
+            bubble.style.bottom = `-${size}px`;
+            bubble.style.animationDuration = `${Math.random() * 5 + 5}s`;
+            
+            bubblesContainer.appendChild(bubble);
+            
+            // Remover após animação
+            setTimeout(() => {
+              bubble.remove();
+            }, 5000);
+          }, i * 200);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
